@@ -1,0 +1,6 @@
+SYNTHETIC SPECIMEN — NOT A GOVERNMENT DOCUMENT
+Document: CNIC identity card
+Name: Sample Citizen
+Expiry: 2030-01-01
+Reference: 00000-0000000-0
+This text is for software demonstration only. It has no identity value.

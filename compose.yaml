@@ -1,0 +1,32 @@
+# LOCAL development only. MongoDB is not exposed outside the Compose network.
+services:
+  mongo:
+    image: mongo:8.0
+    volumes:
+      - raasta-db:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:4000:4000"
+    environment:
+      NODE_ENV: development
+      APP_ORIGIN: http://localhost:4000
+      PORT: 4000
+      MONGODB_URI: mongodb://mongo:27017/raasta
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env first}
+      AI_ENABLED: ${AI_ENABLED:-false}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-https://dashscope-intl.aliyuncs.com/compatible-mode/v1}
+      AI_MODEL: ${AI_MODEL:-qwen-plus}
+      VECTOR_ENABLED: "false"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    command: ["sh", "-c", "node scripts/seed.js && node server/index.js"]
+volumes:
+  raasta-db:
